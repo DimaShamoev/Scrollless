@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Scroll Block</title>
+    <link rel="stylesheet" href="ui.css" />
+    <style>
+      body { width: 320px; padding: 12px; }
+      .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; min-height: 28px; }
+      .bar h1 { flex: 1; }
+      .back { border: none; background: none; padding: 2px 8px 2px 2px; font-size: 20px; line-height: 1; color: var(--accent); }
+
+      /* Views slide in the direction you navigate. */
+      .view.enter-forward { animation: in-forward 0.18s ease-out; }
+      .view.enter-back { animation: in-back 0.18s ease-out; }
+      @keyframes in-forward { from { transform: translateX(28px); opacity: 0; } }
+      @keyframes in-back { from { transform: translateX(-28px); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .view { animation: none !important; } }
+
+      .nav-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+        border: none; border-radius: 0; background: none; padding: 9px 0; text-align: left;
+      }
+      .nav-row + .nav-row { border-top: 1px solid var(--line); }
+      .nav-row .chevron { color: var(--muted); font-size: 18px; line-height: 1; }
+
+      .pause { display: flex; gap: 6px; }
+      .pause button { flex: 1; }
+      .timer { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 12px; margin-bottom: 8px; }
+      .countdown { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      #resume { flex: 1; background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 7px 10px; }
+      #renewLabel { margin: 10px 0 6px; }
+      footer { margin-top: 12px; display: flex; justify-content: space-between; }
+
+      /* Sites view */
+      .add { display: flex; gap: 6px; }
+      .add input { flex: 1; min-width: 0; }
+      .add button { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+      .add-error { margin: 6px 2px 0; color: #d9480f; }
+      .note { margin: 8px 2px 0; }
+      #custom .row button:not(.remove) { flex: none; font-size: 12px; padding: 3px 8px; }
+      .entry { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .remove { display: flex; border: none; background: none; padding: 3px; margin-left: -4px; color: var(--muted); }
+      .remove:hover { color: #d9480f; }
+      #customEmpty, #blockedEmpty { padding: 10px 0; }
+    </style>
+  </head>
+  <body>
+    <!-- Home -->
+    <section class="view" data-view="home">
+      <header class="bar">
+        <h1>Scroll Block</h1>
+        <input type="checkbox" class="switch" id="enabled" aria-label="Extension on" />
+      </header>
+
+      <div class="card">
+        <div class="row">
+          <span id="status" class="muted">…</span>
+          <button type="button" id="allow" hidden></button>
+        </div>
+        <label class="row">
+          <span>Block scrolling<br /><span class="muted" id="shortcut"></span></span>
+          <input type="checkbox" class="switch" id="scrollBlock" />
+        </label>
+        <label class="row">
+          <span>Blur thumbnails<br /><span class="muted">Posts, videos and previews</span></span>
+          <input type="checkbox" class="switch" id="blur" />
+        </label>
+      </div>
+
+      <h2>Sites</h2>
+      <div class="card">
+        <button type="button" class="nav-row" data-push="sites">
+          <span>Sites<br /><span class="muted" id="sitesSummary"></span></span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="nav-row" data-push="blocked">
+          <span>Blocked sites<br /><span class="muted" id="blockedSummary"></span></span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+      </div>
+
+      <h2 id="pauseTitle">Pause</h2>
+      <div id="pausedPanel" hidden>
+        <div class="card timer">
+          <span class="countdown" id="countdown" role="timer">0:00</span>
+          <span class="muted" id="pausedUntil"></span>
+        </div>
+        <div class="pause">
+          <button type="button" id="resume">Block again</button>
+        </div>
+        <div class="muted" id="renewLabel">Renew the pause from now:</div>
+      </div>
+      <div class="pause" id="pauseButtons"></div>
+
+      <footer>
+        <a href="#" id="options">Options &amp; allowlist</a>
+      </footer>
+    </section>
+
+    <!-- Blocked sites -->
+    <section class="view" data-view="sites" hidden>
+      <header class="bar">
+        <button type="button" class="back" data-back aria-label="Back">‹</button>
+        <h1 tabindex="-1">Sites</h1>
+      </header>
+
+      <form class="add" id="addForm" autocomplete="off">
+        <input type="text" id="addInput" placeholder="example.com or example.com/feed" spellcheck="false" aria-label="Site or page to add" />
+        <button type="submit">Add</button>
+      </form>
+      <div class="add-error" id="addError" role="alert" hidden></div>
+
+      <h2>Your sites</h2>
+      <div class="card" id="custom">
+        <div class="muted" id="customEmpty">Nothing added yet. On an added site, posts are blurred and videos covered so they can't be opened.</div>
+      </div>
+
+      <h2>Built-in</h2>
+      <div class="card" id="sites"></div>
+    </section>
+
+    <!-- Always-blocked sites -->
+    <section class="view" data-view="blocked" hidden>
+      <header class="bar">
+        <button type="button" class="back" data-back aria-label="Back">‹</button>
+        <h1 tabindex="-1">Blocked sites</h1>
+      </header>
+
+      <form class="add" id="blockForm" autocomplete="off">
+        <input type="text" id="blockInput" placeholder="example.com" spellcheck="false" aria-label="Site to block completely" />
+        <button type="submit">Block</button>
+      </form>
+      <div class="add-error" id="blockError" role="alert" hidden></div>
+      <p class="muted note">Opening one of these shows a warning instead. Pause and the on/off switch don't unblock them; only deleting does.</p>
+
+      <h2>Always blocked</h2>
+      <div class="card" id="blockedList">
+        <div class="muted" id="blockedEmpty">No sites yet.</div>
+      </div>
+    </section>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

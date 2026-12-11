@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Blocked</title>
+    <link rel="stylesheet" href="ui.css" />
+    <style>
+      body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 15px; padding: 24px; text-align: center; }
+      h1 { font-size: 22px; }
+      main { max-width: 420px; }
+      .warn { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: rgba(217, 72, 15, 0.12); color: #d9480f; }
+      .site { font-weight: 600; word-break: break-all; }
+      #back { margin-top: 18px; padding: 9px 22px; font-weight: 600; background: var(--accent); border-color: var(--accent); color: #fff; }
+    </style>
+  </head>
+  <body>
+    <!-- A section blocked by the feed rules, when there was no page to return to. -->
+    <main id="message" hidden>
+      <h1>This page is blocked.</h1>
+      <p class="muted">There was no earlier page to return to. Close the tab or go somewhere else.</p>
+    </main>
+
+    <!-- A site on the user's "Blocked sites" list. -->
+    <main id="siteBlocked" hidden>
+      <div class="warn" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></svg>
+      </div>
+      <h1>Site blocked</h1>
+      <p><span class="site" id="siteName"></span> is on your blocked sites list.</p>
+      <p class="muted">You chose not to visit it. To open it, remove it from the list first.</p>
+      <button type="button" id="back">Go back</button>
+    </main>
+    <script src="blocked.js"></script>
+  </body>
+</html>
