@@ -33,6 +33,8 @@ function start(): void {
   /** Blurred media that mustn't be clicked open; '' when there is none. */
   let locked = '';
   let stopped = false;
+  /** The last address in this document that wasn't blocked: where the user was before. */
+  let lastAllowed = '';
   /** On one of the user's own sites: media is found by size rather than by selectors. */
   let media = false;
   /** On a URL that is blocked only if the page shows certain content, which hasn't appeared yet. */
@@ -69,10 +71,35 @@ function start(): void {
     return false;
   }
 
+  /** A page the user can be sent back to: not a section blocked by its address alone. */
+  const canReturnTo = (url: string) =>
+    !!url && !!settings && !findRule(url, 'block', (rule) => !rule.when && isSiteOn(settings!, rule));
+
   async function leave(href: string): Promise<void> {
     if (leaving === href) return;
     leaving = href;
     for (const media of document.querySelectorAll<HTMLMediaElement>('video, audio')) media.pause();
+
+    const entries = navigationApi?.entries() ?? [];
+    const index = navigationApi?.currentEntry?.index ?? -1;
+    const previous = index > 0 ? entries[index - 1]?.url : null;
+
+    // Opened from inside the site (a chat, the feed, a post): return to exactly that page.
+    const from = lastAllowed !== href && canReturnTo(lastAllowed) ? lastAllowed : '';
+    if (from) {
+      // The content got its own history entry: step back, which keeps the app as it was
+      // (open panels, scroll position) with no reload.
+      if (previous === from) history.back();
+      // The app replaced the page's entry with the content (Instagram does this with
+      // reels opened from a chat), so Back would skip that page: load it again instead.
+      else location.replace(from);
+      return;
+    }
+    // Loaded directly, after another page of this site: that page.
+    if (previous && canReturnTo(previous)) {
+      history.back();
+      return;
+    }
 
     let target: string | null = null;
     try {
@@ -82,14 +109,9 @@ function start(): void {
       // The worker couldn't answer; the blocked page explains instead.
     }
     if (!alive() || location.href !== href) return;
-    target ??= chrome.runtime.getURL('blocked.html');
-
-    // Going back keeps the site's state and scroll position when the previous
-    // history entry is exactly the page we want.
-    const entries = navigationApi?.entries() ?? [];
-    const index = navigationApi?.currentEntry?.index ?? -1;
-    if (index > 0 && entries[index - 1]?.url === target) history.back();
-    else location.replace(target);
+    // Nothing to step back to (e.g. a reel link opened in a new tab): the last page the
+    // tab was on, else the site's home, else the blocked page.
+    location.replace(target ?? chrome.runtime.getURL('blocked.html'));
   }
 
   function setObserving(on: boolean): void {
@@ -128,6 +150,8 @@ function start(): void {
       return;
     }
     undecided = !!findRule(location.href, 'block', (r) => enabled(r) && !!r.when);
+    // A page still being decided (a post that may turn out to be a video) isn't somewhere to return to.
+    if (!undecided) lastAllowed = location.href;
 
     const coverItems = findRules(location.href, 'cover', enabled).map((rule) => rule.items ?? '').filter(Boolean);
     const rules = current.customBlocks.length ? [...RULES, ...customRules(current.customBlocks)] : RULES;
