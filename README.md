@@ -107,18 +107,6 @@ Permissions: `storage`, `declarativeNetRequestWithHostAccess`, `webNavigation` (
 - Pinterest and other country domains (e.g. `pinterest.co.uk`) need to be added to `domains`.
 - Settings sync across your Chrome profile, including pause.
 
-## Manual test checklist
-
-The automated tests cover these flows on mock sites. Check them on the real sites, logged in, after each rule change:
-
-- [ ] **Instagram Reels:** from your profile, click Reels in the sidebar. You return to the profile.
-- [ ] **Instagram home:** posts are blurred and clicking a photo does nothing; stories, sidebar and messages still work. A reel sent in messages bounces back.
-- [ ] **TikTok:** from another page in the same tab, visit `tiktok.com`. You are sent back. In a new tab you get the blocked screen.
-- [ ] **YouTube Shorts:** click Shorts in the sidebar, and also paste a `/shorts/…` URL. Both return you.
-- [ ] **YouTube home (logged in):** thumbnails are blurred but videos open; the Shorts shelf has an overlay.
-- [ ] **Facebook / Reddit / X:** you can scroll and read; images and videos are blurred and don't open when clicked. Turning off "Blur thumbnails" makes them normal.
-- [ ] **Global toggle:** press `Alt+Shift+S` on a long page. Badge shows ON; wheel, Space, PageDown and arrows do nothing; typing in a text box works.
-- [ ] **Added sites:** add a site in the popup and accept the access prompt. With Block scrolling on it can't scroll; switch its toggle off and it scrolls again; an unlisted site always scrolls. The trash icon removes it.
-- [ ] **Touch:** on a touchscreen or in DevTools device mode, swiping doesn't scroll while blocked.
-- [ ] **Allowlist:** add `github.com` in Options. GitHub scrolls while other sites don't.
-- [ ] **Pause:** pause for 5 min. Feeds and Shorts work, then are blocked again when it ends.
+<div data-importer="profile-views" align="right">
+  <img data-importer="profile-views" src="https://visitor-badge.laobi.icu/badge?page_id=dimashamoev&left_color=darkgreen&right_color=seagreen"  />
+</div>
