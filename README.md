@@ -101,9 +101,32 @@ test             unit and Playwright tests
 
 ## ⚠️ Known limitations
 
+<<<<<<< HEAD
 - Site markup changes can cause blur to miss new elements.
 - On your sites, only images of 120×90 px or larger are blurred; CSS background images are missed.
 - Carousels with fewer than 3 videos stay uncovered.
 - Keyboard shortcuts and inner scroll panels can bypass some blocking.
 - Doesn't run on `chrome://` pages, the Web Store or the PDF viewer; incognito must be enabled manually.
 - Country domains (e.g. `pinterest.co.uk`) must be added to the rules.
+=======
+## Known limitations
+
+- **Blur selectors** follow each site's markup and can miss new thumbnail types; add selectors to the `blur` rule in `rules.ts`. Profile pictures inside posts may be blurred too.
+- **Your sites** are handled by size, not by known selectors: images of at least 120×90 px are blurred, so large banners are blurred too, and image galleries built from CSS backgrounds are missed. A video can play for an instant before it is paused and covered.
+
+- **Carousel covers** are found by counting short-video links, so a carousel with fewer than 3 videos stays uncovered, and one can be visible for a split second before it is covered.
+- Clicks on blurred media are stopped, but a site's own keyboard shortcuts can still open a post.
+- **TikTok's home page is a feed**, so with no earlier page you get a "blocked" screen. Direct links to single TikTok videos are blocked too, as are Facebook `/watch` links.
+- A link to a blocked page **opened in a new tab** goes to the site's home page, not the page you clicked from.
+- After a blocked **full page load**, the previous page appears twice in the Back history. In-page navigation (clicking Shorts inside YouTube) goes back cleanly.
+- Scroll blocking stops wheel, touch, keys and script/anchor/find-in-page scrolling of the page. Inside **inner scroll panels**, dragging the scrollbar or a site's own script can still move them.
+- `blocked.html` must be reachable from every site (so links from other sites can be redirected), which lets a site detect that the extension is installed.
+- After the extension is **disabled or updated**, an open tab cleans up (blur removed, scrolling restored) on your next scroll, click or key press there, not instantly.
+- It cannot run on `chrome://` pages, the Chrome Web Store or the built-in PDF viewer. For incognito windows, enable "Allow in Incognito".
+- Pinterest and other country domains (e.g. `pinterest.co.uk`) need to be added to `domains`.
+- Settings sync across your Chrome profile, including pause.
+
+<div data-importer="profile-views" align="right">
+  <img data-importer="profile-views" src="https://visitor-badge.laobi.icu/badge?page_id=dimashamoev&left_color=darkgreen&right_color=seagreen"  />
+</div>
+>>>>>>> faeebd47913e85d4e5c4989d0d5e1857f720a309f59519a4434a7f29c7a40cba
