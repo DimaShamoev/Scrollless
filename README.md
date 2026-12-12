@@ -50,17 +50,26 @@ Then open `chrome://extensions`, enable **Developer mode**, click **Load unpacke
 
 ## Supported sites
 
-| Site | Behavior | Default |
-| --- | --- | :---: |
-| YouTube | Blocks Shorts, covers shelves, blurs thumbnails | On |
-| Instagram | Blocks reels and video posts, covers reel strips, blurs posts | On |
-| TikTok | Blocks feeds and video pages, blurs thumbnails | On |
-| Facebook | Blocks reels and Watch, covers reel strips, blurs posts | On |
-| X | Blurs photos, videos and link cards | On |
-| Reddit | Blurs post images and videos | On |
-| Pinterest | Blurs pins | On |
-| Snapchat | Blocks Spotlight | On |
-| Reddit popular / all | Blocks `/r/popular` and `/r/all` | Off |
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="220">Site</th>
+      <th align="left" width="660">Behavior</th>
+      <th align="center" width="120">Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>YouTube</td><td>Blocks Shorts, covers shelves, blurs thumbnails</td><td align="center">On</td></tr>
+    <tr><td>Instagram</td><td>Blocks reels and video posts, covers reel strips, blurs posts</td><td align="center">On</td></tr>
+    <tr><td>TikTok</td><td>Blocks feeds and video pages, blurs thumbnails</td><td align="center">On</td></tr>
+    <tr><td>Facebook</td><td>Blocks reels and Watch, covers reel strips, blurs posts</td><td align="center">On</td></tr>
+    <tr><td>X</td><td>Blurs photos, videos and link cards</td><td align="center">On</td></tr>
+    <tr><td>Reddit</td><td>Blurs post images and videos</td><td align="center">On</td></tr>
+    <tr><td>Pinterest</td><td>Blurs pins</td><td align="center">On</td></tr>
+    <tr><td>Snapchat</td><td>Blocks Spotlight</td><td align="center">On</td></tr>
+    <tr><td>Reddit popular / all</td><td>Blocks <code>/r/popular</code> and <code>/r/all</code></td><td align="center">Off</td></tr>
+  </tbody>
+</table>
 
 To support another site, add one line to [`src/shared/rules.ts`](src/shared/rules.ts) and rebuild:
 
@@ -72,13 +81,21 @@ Rule types are `block`, `blur` and `cover`; all fields are documented in [`types
 
 ## Development
 
-| Command | Description |
-| --- | --- |
-| `npm run build` | Bundle into `dist/` and validate the manifest |
-| `npm run check` | Type check and lint |
-| `npm test` | Check, unit tests, build and browser tests on mock sites |
-| `npm run test:e2e` | Build and browser tests only (`HEADED=1` to watch) |
-| `npm run test:real` | Tests against live YouTube |
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="300">Command</th>
+      <th align="left" width="700">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>npm run build</code></td><td>Bundle into <code>dist/</code> and validate the manifest</td></tr>
+    <tr><td><code>npm run check</code></td><td>Type check and lint</td></tr>
+    <tr><td><code>npm test</code></td><td>Check, unit tests, build and browser tests on mock sites</td></tr>
+    <tr><td><code>npm run test:e2e</code></td><td>Build and browser tests only (<code>HEADED=1</code> to watch)</td></tr>
+    <tr><td><code>npm run test:real</code></td><td>Tests against live YouTube</td></tr>
+  </tbody>
+</table>
 
 ```
 src/background   redirects, badge, shortcut
